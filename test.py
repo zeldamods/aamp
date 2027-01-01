@@ -3,6 +3,20 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+from unittest.mock import patch
+
+import yaml
+
+from aamp.converters import aamp_to_yml, yml_to_aamp
+
+def test_without_libyaml():
+    data = yml_to_aamp(b'!io\nversion: 1\ntype: test\n0: !list {objects: {}, lists: {}}\n')
+    with patch.dict(vars(yaml)):
+        vars(yaml).pop('CDumper', None)
+        vars(yaml).pop('CSafeLoader', None)
+        assert yml_to_aamp(aamp_to_yml(data)) == data
+
+test_without_libyaml()
 
 def run_aamp(data: bytes) -> bytes:
     return subprocess.run(['aamp', '-'], input=data,
